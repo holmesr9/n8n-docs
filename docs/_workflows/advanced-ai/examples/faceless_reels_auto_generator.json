@@ -1,0 +1,679 @@
+{
+  "name": "Faceless Reels Auto-Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 🎬 Faceless Reels Auto-Generator\nAutomates the full pipeline: schedule → AI script → voiceover → stock video assembly → publish to Instagram, TikTok & YouTube Shorts. Set your niche in the **Configure Niche** node and add your API credentials.",
+        "height": 100,
+        "width": 1100,
+        "color": 6
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Sticky Note Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [140, 140],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### Step 1: Generate Content\nThe Schedule Trigger fires daily. Configure your niche, voice, and style in the Set node, then OpenAI writes a structured script with scene keywords.",
+        "height": 380,
+        "width": 580,
+        "color": 7
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Sticky Note Step 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [140, 240],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### Step 2: Generate Media\nElevenLabs converts the script to a natural-sounding voiceover. Pexels provides royalty-free vertical stock video clips matching your topic.",
+        "height": 380,
+        "width": 680,
+        "color": 4
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Sticky Note Step 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [1080, 240],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### Step 3: Assemble Video\nShotstack cloud renders the final reel — combining stock clips, the AI voiceover, and a title caption overlay — in 9:16 portrait format.",
+        "height": 380,
+        "width": 620,
+        "color": 2
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Sticky Note Step 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [1540, 240],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### Step 4: Publish\nOnce rendering is done, the reel is posted to Instagram, TikTok, and YouTube Shorts using their respective APIs.",
+        "height": 420,
+        "width": 720,
+        "color": 5
+      },
+      "id": "a1b2c3d4-0005-4000-8000-000000000005",
+      "name": "Sticky Note Step 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [2340, 140],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        },
+        "triggerAtHour": 9
+      },
+      "id": "a1b2c3d4-0006-4000-8000-000000000006",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [220, 300],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "niche",
+              "name": "niche",
+              "value": "historical mysteries",
+              "type": "string"
+            },
+            {
+              "id": "voice_id",
+              "name": "voice_id",
+              "value": "21m00Tcm4TlvDq8ikWAM",
+              "type": "string"
+            },
+            {
+              "id": "video_duration",
+              "name": "video_duration",
+              "value": 45,
+              "type": "number"
+            },
+            {
+              "id": "posting_platforms",
+              "name": "posting_platforms",
+              "value": "instagram,tiktok,youtube",
+              "type": "string"
+            },
+            {
+              "id": "hashtags",
+              "name": "hashtags",
+              "value": "#history #facts #shorts #viral #reels",
+              "type": "string"
+            },
+            {
+              "id": "art_style",
+              "name": "art_style",
+              "value": "cinematic",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0007-4000-8000-000000000007",
+      "name": "Configure Niche",
+      "type": "n8n-nodes-base.set",
+      "position": [460, 300],
+      "typeVersion": 3.3
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "body": {
+          "model": "gpt-4o-mini",
+          "response_format": {
+            "type": "json_object"
+          },
+          "messages": [
+            {
+              "role": "system",
+              "content": "You generate short video scripts for faceless social media reels. Return JSON with: title (string), script (array of 6 short sentences max 15 words each), search_keywords (array of 3 strings for stock video search), caption (string under 150 chars), hashtags (string)."
+            },
+            {
+              "role": "user",
+              "content": "=Create a faceless reel script about {{ $json.niche }}. Make it engaging and educational. Target duration: {{ $json.video_duration }} seconds."
+            }
+          ],
+          "max_tokens": 500,
+          "temperature": 0.8
+        },
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "openai-api-key",
+          "name": "OpenAI API Key"
+        }
+      },
+      "id": "a1b2c3d4-0008-4000-8000-000000000008",
+      "name": "Generate Script",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [700, 300],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = JSON.parse($input.item.json.choices[0].message.content);\nreturn {\n  title: response.title,\n  script_text: response.script.join(' '),\n  script_sentences: response.script,\n  search_keywords: response.search_keywords,\n  caption: response.caption,\n  hashtags: $('Configure Niche').item.json.hashtags,\n  niche: $('Configure Niche').item.json.niche,\n  voice_id: $('Configure Niche').item.json.voice_id,\n  art_style: $('Configure Niche').item.json.art_style\n};"
+      },
+      "id": "a1b2c3d4-0009-4000-8000-000000000009",
+      "name": "Parse Script",
+      "type": "n8n-nodes-base.code",
+      "position": [940, 300],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.elevenlabs.io/v1/text-to-speech/{{ $json.voice_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "body": {
+          "text": "={{ $json.script_text }}",
+          "model_id": "eleven_turbo_v2",
+          "voice_settings": {
+            "stability": 0.5,
+            "similarity_boost": 0.8
+          }
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "elevenlabs-api-key",
+          "name": "ElevenLabs API Key"
+        }
+      },
+      "id": "a1b2c3d4-0010-4000-8000-000000000010",
+      "name": "Generate Voiceover",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [1180, 300],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.pexels.com/videos/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $json.search_keywords[0] }}"
+            },
+            {
+              "name": "per_page",
+              "value": "6"
+            },
+            {
+              "name": "orientation",
+              "value": "portrait"
+            },
+            {
+              "name": "size",
+              "value": "medium"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "pexels-api-key",
+          "name": "Pexels API Key"
+        }
+      },
+      "id": "a1b2c3d4-0011-4000-8000-000000000011",
+      "name": "Fetch Stock Video",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [1420, 300],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.shotstack.io/v1/render",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "body": {
+          "timeline": {
+            "soundtrack": {
+              "src": "={{ $('Generate Voiceover').item.json.binary_url }}",
+              "effect": "fadeOut"
+            },
+            "tracks": [
+              {
+                "clips": [
+                  {
+                    "asset": {
+                      "type": "video",
+                      "src": "={{ $('Fetch Stock Video').item.json.videos[0].video_files[0].link }}",
+                      "trim": 0
+                    },
+                    "start": 0,
+                    "length": 15,
+                    "effect": "zoomIn"
+                  },
+                  {
+                    "asset": {
+                      "type": "video",
+                      "src": "={{ $('Fetch Stock Video').item.json.videos[1].video_files[0].link }}",
+                      "trim": 0
+                    },
+                    "start": 15,
+                    "length": 15
+                  },
+                  {
+                    "asset": {
+                      "type": "video",
+                      "src": "={{ $('Fetch Stock Video').item.json.videos[2].video_files[0].link }}",
+                      "trim": 0
+                    },
+                    "start": 30,
+                    "length": 15
+                  }
+                ]
+              },
+              {
+                "clips": [
+                  {
+                    "asset": {
+                      "type": "text",
+                      "text": "={{ $('Parse Script').item.json.title }}",
+                      "width": 450,
+                      "height": 100,
+                      "fontSize": 36,
+                      "fontColor": "#ffffff",
+                      "background": "rgba(0,0,0,0.5)",
+                      "position": "center"
+                    },
+                    "start": 0,
+                    "length": 5,
+                    "transition": {
+                      "in": "fadeIn",
+                      "out": "fadeOut"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "output": {
+            "format": "mp4",
+            "resolution": "sd",
+            "aspectRatio": "9:16",
+            "fps": 30
+          }
+        },
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "shotstack-api-key",
+          "name": "Shotstack API Key"
+        }
+      },
+      "id": "a1b2c3d4-0012-4000-8000-000000000012",
+      "name": "Submit Render Job",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [1660, 300],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "unit": "seconds",
+        "amount": 30
+      },
+      "id": "a1b2c3d4-0013-4000-8000-000000000013",
+      "name": "Wait for Render",
+      "type": "n8n-nodes-base.wait",
+      "position": [1900, 300],
+      "typeVersion": 1.1,
+      "webhookId": "faceless-reels-wait-render"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.shotstack.io/v1/render/{{ $('Submit Render Job').item.json.response.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "shotstack-api-key",
+          "name": "Shotstack API Key"
+        }
+      },
+      "id": "a1b2c3d4-0014-4000-8000-000000000014",
+      "name": "Poll Render Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [2140, 300],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.response.status }}",
+              "rightValue": "done",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "a1b2c3d4-0015-4000-8000-000000000015",
+      "name": "Check Render Status",
+      "type": "n8n-nodes-base.if",
+      "position": [2380, 300],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v19.0/{{ $vars.INSTAGRAM_USER_ID }}/media",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "body": {
+          "media_type": "REELS",
+          "video_url": "={{ $('Poll Render Status').item.json.response.url }}",
+          "caption": "={{ $('Parse Script').item.json.caption + '\n\n' + $('Parse Script').item.json.hashtags }}",
+          "share_to_feed": true,
+          "access_token": "={{ $vars.INSTAGRAM_ACCESS_TOKEN }}"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "instagram-graph-api-key",
+          "name": "Instagram Graph API Key"
+        }
+      },
+      "id": "a1b2c3d4-0016-4000-8000-000000000016",
+      "name": "Post to Instagram",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [2620, 200],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "unit": "seconds",
+        "amount": 30
+      },
+      "id": "a1b2c3d4-0017-4000-8000-000000000017",
+      "name": "Retry Wait",
+      "type": "n8n-nodes-base.wait",
+      "position": [2620, 400],
+      "typeVersion": 1.1,
+      "webhookId": "faceless-reels-wait-retry"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://open.tiktokapis.com/v2/post/publish/video/init/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "body": {
+          "post_info": {
+            "title": "={{ $('Parse Script').item.json.title }}",
+            "description": "={{ $('Parse Script').item.json.caption }}",
+            "privacy_level": "PUBLIC_TO_EVERYONE",
+            "disable_duet": false,
+            "disable_comment": false
+          },
+          "source_info": {
+            "source": "PULL_FROM_URL",
+            "video_url": "={{ $('Poll Render Status').item.json.response.url }}"
+          }
+        },
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tiktok-api-key",
+          "name": "TikTok API Key"
+        }
+      },
+      "id": "a1b2c3d4-0018-4000-8000-000000000018",
+      "name": "Post to TikTok",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [2860, 200],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "body": {
+          "snippet": {
+            "title": "={{ $('Parse Script').item.json.title }}",
+            "description": "={{ $('Parse Script').item.json.caption + '\n\n' + $('Parse Script').item.json.hashtags }}",
+            "tags": ["shorts", "viral", "educational"],
+            "categoryId": "22"
+          },
+          "status": {
+            "privacyStatus": "public",
+            "selfDeclaredMadeForKids": false
+          }
+        },
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "youtube-api-key",
+          "name": "YouTube API Key"
+        }
+      },
+      "id": "a1b2c3d4-0019-4000-8000-000000000019",
+      "name": "Post to YouTube Shorts",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [3100, 200],
+      "typeVersion": 4.2
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Daily Schedule": {
+      "main": [
+        [
+          {
+            "node": "Configure Niche",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure Niche": {
+      "main": [
+        [
+          {
+            "node": "Generate Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Script": {
+      "main": [
+        [
+          {
+            "node": "Parse Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Script": {
+      "main": [
+        [
+          {
+            "node": "Generate Voiceover",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Voiceover": {
+      "main": [
+        [
+          {
+            "node": "Fetch Stock Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Stock Video": {
+      "main": [
+        [
+          {
+            "node": "Submit Render Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit Render Job": {
+      "main": [
+        [
+          {
+            "node": "Wait for Render",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Render": {
+      "main": [
+        [
+          {
+            "node": "Poll Render Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Render Status": {
+      "main": [
+        [
+          {
+            "node": "Check Render Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Render Status": {
+      "main": [
+        [
+          {
+            "node": "Post to Instagram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Retry Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post to Instagram": {
+      "main": [
+        [
+          {
+            "node": "Post to TikTok",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post to TikTok": {
+      "main": [
+        [
+          {
+            "node": "Post to YouTube Shorts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retry Wait": {
+      "main": [
+        [
+          {
+            "node": "Poll Render Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

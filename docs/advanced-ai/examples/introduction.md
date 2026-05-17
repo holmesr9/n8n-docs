@@ -43,6 +43,12 @@ This section provides explanations of important AI concepts, and workflow templa
 
 	[:octicons-arrow-right-24: What's memory in AI?](/advanced-ai/examples/understand-memory.md)  
 
+-   __Faceless Reels Auto-Generator__
+
+    Automate AI-generated faceless video reels from script to social media posting.
+
+    [:octicons-arrow-right-24: Build a Faceless Reels Auto-Generator](/advanced-ai/examples/faceless-reels-auto-generator.md)
+
 -   __AI workflow templates__
 
 	You can browse AI templates, included community contributions, on the n8n website. 
